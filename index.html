@@ -65,6 +65,71 @@ label{font-size:13px;color:#4d4a42;font-weight:700}
 .hidden{display:none!important}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#f4eede;border:2px solid #26282c;color:#17191d;padding:10px 16px;border-radius:5px;display:none;z-index:50;font-size:15px;max-width:92vw;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 @media(max-width:760px){h1{font-size:20px}.sub{display:none}.statueBars{display:none}.resource{font-size:13px;gap:5px}.commands button{font-size:11px;padding:5px}.commands button svg{display:none}#buyRow{gap:4px;padding:4px;bottom:5px}#buyRow .buy{width:70px;height:52px;font-size:12px}#log{display:none}#banner{font-size:23px}.tbtn{width:54px;height:54px}#touch{bottom:66px}}
+
+/* ===== mobil / tam ekran düzeltmesi (2026-12-29) ===== */
+#rotate{display:none}
+body.playing{overflow:hidden;background:#17191d}
+body.playing #wrap{max-width:none;margin:0;padding:0}
+body.playing h1,body.playing .sub,body.playing #menu{display:none!important}
+body.playing #stage{position:fixed;inset:0;width:100vw;height:100dvh;aspect-ratio:auto;border:none;border-radius:0;box-shadow:none}
+body.playing canvas{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(100vw,177.78dvh);height:min(56.25vw,100dvh)}
+/* ince üst bar */
+.topbar{padding:4px;gap:4px}
+.resource{min-height:0;padding:3px 6px;font-size:12.5px;gap:6px;border-width:1.5px}
+.resource button{min-height:24px;padding:2px 6px;font-size:11px}
+.resource svg{width:14px;height:14px}
+#meInfo{display:none}
+.statueBars{width:min(340px,36vw);padding:3px 7px 4px;border-width:1.5px}
+.statueBars .row{font-size:10.5px;gap:5px}
+.statueBars .row span:first-child{min-width:0!important}
+.bar{height:7px;min-width:36px}
+/* komutlar sağda küçük dikey */
+.commands{flex-direction:column;gap:3px;padding:3px;border-width:1.5px}
+.commands button{min-height:0;padding:4px 7px;font-size:11px;justify-content:center}
+.commands button svg{width:13px;height:13px}
+/* üretim altta küçük kareler: ikon + maliyet */
+#buyRow{bottom:4px;gap:4px;padding:4px}
+#buyRow .buy{width:58px;height:50px;font-size:10.5px;padding:2px}
+#buyRow .buy svg{width:17px;height:17px}
+#buyRow .buy small{font-size:10.5px}
+#log{bottom:62px;font-size:11px;max-width:240px}
+/* dokunmatik: küçük, sadece birim kontrolündeyken (.on JS ile) */
+#touch{bottom:62px;left:6px;right:6px}
+.tgroup{gap:6px}
+.tbtn{width:46px;height:46px;font-size:10px;border-width:1.5px}
+.tbtn svg{width:17px;height:17px}
+#banner{font-size:26px;top:12%}
+/* dikeyde çevir uyarısı (sadece maçta) */
+@media(orientation:portrait){
+ body.playing #rotate{display:flex;position:fixed;inset:0;z-index:60;
+  background:rgba(23,25,29,.93);color:#f4eede;flex-direction:column;gap:14px;
+  align-items:center;justify-content:center;text-align:center;padding:24px;
+  font-size:20px;font-weight:700}
+ body.playing #rotate svg{width:64px;height:64px;animation:rot 1.6s ease-in-out infinite}
+ body.playing #rotate small{font-size:13px;font-weight:400;color:#cfc7b4;max-width:280px}
+ body.playing #rotate button{min-height:38px}
+ @keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+ body.playing.rotate-ok #rotate{display:none}
+}
+/* kısa ekran (yatay telefon): her şey daha da ince */
+@media(max-height:500px){
+ .statueBars{display:none}
+ #buyRow .buy{width:52px;height:44px}
+ #buyRow .buy span:not(.queue){display:none}
+ .tbtn{width:42px;height:42px}
+ #touch{bottom:54px}
+ #log{display:none}
+ #banner{font-size:20px}
+}
+@media(max-width:760px){
+ h1{font-size:19px;margin-top:2px}
+ #wrap{padding:4px}
+ .panel{padding:9px}
+ button{min-height:38px;font-size:13px;padding:7px 9px}
+ .commands button svg{display:inline-block}
+ #buyRow .buy{width:56px;height:48px}
+}
 </style>
 </head>
 <body>
@@ -145,6 +210,7 @@ label{font-size:13px;color:#4d4a42;font-weight:700}
 </div>
 
 </div>
+<div id="rotate"><i data-lucide="smartphone"></i><div>Telefonu yatay çevir</div><small>Stick Savaşı yatay oynanır, dikeyde savaş alanı görünmez.</small><button id="btnRotateOk">Yine de böyle oyna</button></div>
 <div id="toast"></div>
 
 <script>
@@ -985,10 +1051,12 @@ function setMyHeroControl(){
  camOffset=0;
 }
 function showGame(){
- $("menu").classList.add("hidden");$("hud").style.display="block";$("touch").classList.add("on");camOffset=0;
+ document.body.classList.add("playing");
+ $("menu").classList.add("hidden");$("hud").style.display="block";camOffset=0;
  $("overlay").style.display="none";buildBuy();icons();
 }
 function showMenu(){
+ document.body.classList.remove("playing","rotate-ok");
  mode="menu";state=createState();mySlot=0;inputs=[{},{},{}];
  myInput={l:false,r:false,atk:false,block:false,jump:false,unitId:null};
  if(channel){try{supa.removeChannel(channel);}catch(e){}channel=null;}
@@ -1137,6 +1205,7 @@ function renderLobby(){
 }
 function updateHud(){
  if($("hud").style.display==="none")return;
+ $("touch").classList.toggle("on",!!myInput.unitId&&(state.phase==="playing"||state.phase==="cutscene"));
  const p=state.players[mySlot];
  $("gold").textContent=p?Math.floor(p.gold):0;
  $("pop").textContent="Nüfus: "+popOf(state,mySlot)+"/20";
@@ -1218,6 +1287,7 @@ cv.addEventListener("pointerup",e=>{
 cv.addEventListener("pointercancel",()=>{dragCam=null;pointerEdge=0;});
 document.querySelectorAll(".cmdBtn").forEach(b=>b.onclick=()=>sendAction({type:"cmd",cmd:b.dataset.cmd}));
 $("btnHero").onclick=()=>{setMyHeroControl();pushInput();toast("Kahramanın kontrolünde");};
+$("btnRotateOk").onclick=()=>document.body.classList.add("rotate-ok");
 $("btnLeave").onclick=()=>{broadcast({k:"bye",from:clientId});showMenu();};
 $("ovBtn").onclick=showMenu;
 $("btnCpuK").onclick=()=>startCpu(true);
